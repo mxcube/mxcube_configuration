@@ -21,7 +21,7 @@ task:
     strategy_name: "Native data collection"  # (str) Mandatory.
     # Options are: ‘Native data collection’, ‘SAD Phasing’
     # ‘Two-wavelength MAD’, ‘Three-wavelength MAD’, ‘Diffractometer calibration’
-    # strategy variant (advanced, basic or minimal for Native, advanced for phasing)
+    # strategy_variant (advanced, basic or minimal for Native, advanced for phasing)
     # Determines the strategy variant to execute (default: advanced)
     # It is equivalent to setting 'strategy' for the second auto_acq_parameters.
     # but it makes more sense to set it here at the top with other key parmeters.
