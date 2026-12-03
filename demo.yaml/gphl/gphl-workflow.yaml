@@ -13,6 +13,17 @@ configuration:
     # Maximum allowed value of Chi, for strategy calculation
     # maximum_chi is automatically reduced to match kappa motor limits.
     maximum_chi: 48.0
+
+    # Parameters to control proposed total dose budget
+    # The proposed budget is calculated so that radiation damage is predicted
+    # to reduce the intensity at the highest expected resolution to this percentage
+    # after the end of the experiment (i.e. value 25 means final intensity
+    # at the highest resolution is 25% of the starting intensity
+    # The formula assumes an increase in B factor of 1 A^2/MGy
+    # The formula used is dose_budget =
+    #     2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
+    decay_limit: 25
+
     # default values for image width popup; may be overridden by the workflow
     # The first value is the default; values are sorted before use
     default_image_widths:
@@ -43,11 +54,6 @@ configuration:
     #   - TEST_Characterisation_12_4
     #   - TEST_Characterisation_12_5
 
-    # How to set starting value for beam energy. Values are:
-    # 'configured': set value from calibration and characterisation strategy file
-    # 'current': use current value
-    starting_beamline_energy: current
-    display_energy_decimals: 4
     default_beam_energy_tag: Main
 
     # NB Temporary developer option. Defaults to 1
@@ -89,15 +95,6 @@ configuration:
       #            )
       #         mode "scan" is not allowed as default
       recentring_mode: sweep
-      # Parameters to control proposed total dose budget
-      # The proposed budget is calculated so that radiation damage is predicted
-      # to reduce the intensity at the highest expected resolution to this percentage
-      # after the end of the experiment (i.e. value 25 means final intensity
-      # at the highest resolution is 25% of the starting intensity
-      # The formula assumes an increase in B factor of 1 A^2/MGy
-      # The formula used is dose_budget =
-      #     2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
-      decay_limit: 25
       # exposure time (s). NB automatically reset to be within limits for detector
       exposure_time: 0.01
       # Default use known cell parameters as forced starting point for processing
@@ -252,7 +249,7 @@ configuration:
           wf_selection: mxexpt
           variants:
             - advanced
-            - minimal
+#            - minimal
             - basic
 #            - ultralong
 #            - twotransmission

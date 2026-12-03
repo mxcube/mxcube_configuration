@@ -13,42 +13,43 @@
 task:
 
   parameters:
-    # Most parameters are set from defaults or the Sample object, but these values
-    # override the defaults
+
+    # It is recommended to set default parameters in gphl-workflow.yaml
+    # This dictionary is only for sample-specific parameters to override the defaults
+    # auto_acq_parameters should generally be as empty as possible
+    # except that certain parameters are mandatory if init_spot_dir is set
 
     # Process and strategy control
     wfpath: Gphl  # Mandatory for mxcubeweb – specifies GPhL workflow
     strategy_name: "Native data collection"  # (str) Mandatory.
     # Options are: ‘Native data collection’, ‘SAD Phasing’
     # ‘Two-wavelength MAD’, ‘Three-wavelength MAD’, ‘Diffractometer calibration’
-    # strategy_variant (advanced, basic or minimal for Native, advanced for phasing)
+    # strategy_variant (advanced, or basic for Native, advanced for phasing)
     # Determines the strategy variant to execute (default: advanced)
-    # It is equivalent to setting 'strategy' for the second auto_acq_parameters.
-    # but it makes more sense to set it here at the top with other key parmeters.
     strategy_variant: advanced
     # Switch for auto / manual mode
     automation_mode: MASSIF1  # Optional,  defaults to None (manual)
     # init_spot_dir: switch for using preacquired and pre-calculated charactersation data
     # If set the directory must contain a SPOTS.XDS file matching the characterisation
-    # and the parameters describing teh characterisation, including the characterisation
-    # must correctly describe the characterisation as executed.
+    # and the parameters describing the characterisation, including the characterisation
+    # strategy must correctly describe the characterisation as executed.
     init_spot_dir: "/where/ever/dict" # Directory containing precalculated SPOTS.XDS file
 
-    # Key parameters: Default to current settings, but should be controlled.
+    # Key parameters: Default to current values, but should be controlled.
     # For multi-wavelength experiments (MAD) the energies list can be set in the
     # second set of auto_acq_parameters
     energy: 12.398      # Beam energy in keV
     # Resolution is used to set detector distance for characterisation and experiment
-    resolution: 1.7     # resolution in Angstrom
+    aimed_resolution: 1.7     # resolution in Angstrom
 
     # Sample-related parameters.
     # All are optional but serve to improve selection of indexing solution,
     # or calculation of dose budget (relative_rad_sensitivity, crystal_thickness)
     # They should be included where known.
-    # Space group and unit cell are frequently passed in via the Sample queue object
     #
-    # Space group name. Also accepts synonyms, such as
+    # Space group name or number. Numbers must be ints. Also accepts synonyms, such as
     # "P 2 2 21", "P2212", "P 2 21 2", "P2122", "P 21 2 2")
+    # The GPhL WF uses names internally, but numbers can be usedc for input here
     space_group: P2221
     # Arithmetic crystal classes expected for the symmetry.
     # Alternative specification of crystal symmetry that allows specifying ambiguous
@@ -68,9 +69,9 @@ task:
     # Radiation sensitivity relative to standard protein crystal at intended wavelength
     # Optional, defaults to 1.0
     relative_rad_sensitivity: 1.0
-    # Crystal thickness orthogonal to rotation axis. Used for determining
-    # dose budget and transmission setting
-    # in cases where the crystal is larger than the beam. Default to 0.0 (unused)
+    # Minimum crystal thickness orthogonal to rotation axis. Used for determining
+    # dose budget and transmission setting when the crystal is larger than the beam.
+    # Default to 0.0 (unused)
     crystal_thickness: 0.0
 
 
@@ -82,20 +83,20 @@ task:
     # Protein acronym determining file names etc. Normally set via Queue sample
     protein_acronym: 4k61
 
-    # Sem to be used in the web version, for EDNA for some unknown purpose
+    # Seems to be used in the web version, for EDNA for some unknown purpose
     shape: some_shape_name  # Used for EDNA workflow, I do not know  what for
 
     # Basic default parameters. Should be set once and for all in workflow configuration,
     # But can be overridden here
     # Minimum % intensity remaining at target resolution using recommended dose budget
-    decay_limit: 25  # (%).
+    # decay_limit: 25  # (%).
     # dose_budget = 2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
-    maximum_dose_budget: 20  # (MGy). Maximum when calculating budget from resolution
-    characterisation_budget_fraction: 0.05  # dose fraction used for characterisation
+    # maximum_dose_budget: 20  # (MGy). Maximum when calculating budget from resolution
+    # characterisation_budget_fraction: 0.05  # dose fraction used for characterisation
 
     # auto_acq_parameters are used as input for characterisation or diffractcal
     # (first element) and for actual acquisition (second element).
-    # If there is only one dictionary in teh list, it applies to both
+    # If there is only one dictionary in the list (not recommended), it applies to both
     # characterisation and acquisition
     #
     # The default values are set in gphl-workflow: configuration:settings:defaults
@@ -107,21 +108,21 @@ task:
     # and set_pre_acquisition_params in queue_model_objects.GphlWorkflow,
     # which define the total set of possible parameters.
     # Additionally the parameters 'transmission' and 'use_dose'
-    # are passed to the GphlWorkflow.setup_data_copllection function,
-    # where they serve to define the transmission (f both are set,
+    # are passed to the GphlWorkflow.setup_data_collection function,
+    # where they serve to define the transmission (if both are set,
     # transmission takes priority).
     # If the beamline has a functional Flux hardware object so that the flux can
-    # be queried it is strongly recommended NOT to set eithee transmission or
+    # be queried it is strongly recommended NOT to set either transmission or
     # use_dose, but to rely on the automatic transmission determination
     # of the workflow.
     auto_acq_parameters:  # (list of dict) automation parameters for acquisitions.
-      # Optional.
-      # init_spot_dir, if set, turns off the workflow-driven characterisation
+      # Optional, but except for calibration both elements must be present if one is.
+      # init_spot_dir, if set above, turns off the workflow-driven characterisation
+      # adn instead reads the SPOTDIR from a previous charactersation (e.g. at MASSIF-1)
+      # When init_spot_dir is set, exposure_time, image_width, and strategy
+      # are mandatory and must match teh characterisation carried out.
       # resolution, energies, and transmission are taken from the current values
-      # in this case unless explicitly set
-      # The first dictionary are the parameters needed for MASSIF1 characterisation
-      # where characterisation and first XDS run are done BEFORE starting the workflow
-      # init_spot_dir can be set ONLY for characterisation
+      # in this case unless explicitly set.
       - exposure_time: 0.04  # (s) Optional, default configured.
         # Mandatory if init_spot_dir is set
         image_width: 0.1    # (°) Optional, default configured.
@@ -137,42 +138,41 @@ task:
         # Should only be set to true with reliable cells and spacegroups
         use_cell_for_processing: false
 
-      # acquisition parameters, for successive steps (characterisation or main).
+      # acquisition parameters, for second step (main).
+      # NB the element has to be there, but only necessary parameters should be set
+      # If no extra information is needed, just leave repetition_count in.
       # This example lists all options, for documentation purposes
-      # All are optional (except when init_spot_dir is set) and should normally
-      # be left empty so the default is used.
-      - exposure_time: 0.04  # (s) Optional, default configured.
-        # Mandatory if init_spot_dir is set
-        image_width: 0.1  # (°) Optional, default configured.
-        # Mandatory if init_spot_dir is set
-        energies:  # list(keV) List of energies to use in experiment.
-          - 12.4
-          - 12.408
+      # All are optional and should normally be left empty so the default is used.
+      - repetition_count: 1  # Number of repetitions of entire strategy
+        # exposure_time: 0.04  # (s) Optional, default configured.
+        # image_width: 0.1  # (°) Optional, default configured.
+        # energies:  # list(keV) List of energies to use in experiment.
+        #   - 12.4
+        #   - 12.408
         # Two or three values,optional, to be used for MAD experiments only.
         # The first wavelength should be equal to the energy set earlier,
         # which was the one used for calculating strategies, dose budget, etc.
-        wedge_width: 30.0  # (°) Wedge width (for interleaving)
+        # wedge_width: 30.0  # (°) Wedge width (for interleaving)
         #  Optional, default configured.
-        snapshot_count: 2  # Optional, default configured.
-        use_dose: 20.0  # (MGy) NB Optional, for entire experiment.
+        # snapshot_count: 2  # Optional, default configured.
+        # use_dose: 20.0  # (MGy) NB Optional, for entire experiment.
         # Defaults to calculated dose budget. Resets transmission, exposure time
-        transmission: 80.0  # (%) NB Optional  Overrides use_dose.
-        # Defaults to current value if init_spot_dir is set
-        # Otherwise is set from dose budget and resolution.
+        # transmission: 80.0  # (%) NB Optional  Overrides use_dose.
         # If set this value will reset use_dose
-        # Number of repetitions of entire strategy
-        repetition_count: 1
+        # It is recommende NOT to set either value, but let teh workflow determine them
+        # from dose budget and resolution.
+
         # Pass input cell and symmetry to XDS and processing and force their use as
         # starting point. Used to override XDS cell, symmetry determination
         # Should only be set to true with reliable cells and spacegroups
-        use_cell_for_processing: false
+        # use_cell_for_processing: false
 
-        strategy_options:  # (dict) strategy calculation parameters. See below
+        # strategy_options:  # (dict) strategy calculation parameters. See below
           # strategy options. Control the stratcal strategy calculation program.
           # maximum_chi is automatically reduced to match kappa motor limits.
-          maximum_chi: 48.0  # (°) Optional. Maximum chi value allowed for strategies.
+          # maximum_chi: 48.0  # (°) Optional. Maximum chi value allowed for strategies.
           # Default 48
-          angular_tolerance: 1.0  # (°) Optional.
+          # angular_tolerance: 1.0  # (°) Optional.
           # Tolerance to distinguish strategy orientations
 
 
