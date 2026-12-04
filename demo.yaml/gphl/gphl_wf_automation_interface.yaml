@@ -34,11 +34,16 @@ task:
     # and the parameters describing the characterisation, including the characterisation
     # strategy must correctly describe the characterisation as executed.
     init_spot_dir: "/where/ever/dict" # Directory containing precalculated SPOTS.XDS file
+    # Reference reflection files, for indexing ambiguity resolution (optional)
+    # List of absolute file paths, or file:/http(s): URLs
+    # reference_reflection_files:
+    #   - "/some/dir/file"
+    #   - "/some2/dir2/file2"
 
     # Key parameters: Default to current values, but should be controlled.
     # For multi-wavelength experiments (MAD) the energies list can be set in the
     # second set of auto_acq_parameters
-    energy: 12.398      # Beam energy in keV
+    # energy: 12.398      # Beam energy in keV
     # Resolution is used to set detector distance for characterisation and experiment
     aimed_resolution: 1.7     # resolution in Angstrom
 
@@ -49,42 +54,41 @@ task:
     #
     # Space group name or number. Numbers must be ints. Also accepts synonyms, such as
     # "P 2 2 21", "P2212", "P 2 21 2", "P2122", "P 21 2 2")
-    # The GPhL WF uses names internally, but numbers can be usedc for input here
+    # The GPhL WF uses names internally, but numbers can be used for input here
     space_group: P2221
     # Arithmetic crystal classes expected for the symmetry.
     # Alternative specification of crystal symmetry that allows specifying ambiguous
     # or partial symmetry information.
     # Space_group and crystal_classes are mutually exclusive
-    crystal_classes:
-      - 4I
-      - 422I
+    # crystal_classes:
+    #   - 4I
+    #   - 422I
     unit_cell:
       # Unit cell parameters. Used for display and (in future) choosing indexing solution
-    cell_a: 50.0
-    cell_b: 60.0
-    cell_c: 70.0
-    cell_alpha: 90.0
-    cell_beta: 90.0
-    cell_gamma: 90.0
+      cell_a: 50.0
+      cell_b: 60.0
+      cell_c: 70.0
+      cell_alpha: 90.0
+      cell_beta: 90.0
+      cell_gamma: 90.0
     # Radiation sensitivity relative to standard protein crystal at intended wavelength
     # Optional, defaults to 1.0
-    relative_rad_sensitivity: 1.0
-    # Minimum crystal thickness orthogonal to rotation axis. Used for determining
+    # relative_rad_sensitivity: 1.0
+    # Minimum crystal thickness in micron orthogonal to rotation axis. Used to determine
     # dose budget and transmission setting when the crystal is larger than the beam.
     # Default to 0.0 (unused)
-    crystal_thickness: 0.0
+    # crystal_thickness: 0.0
 
 
     # directory and file names. All optional, default to session default
     # See File Locations in manual
-    prefix: <path_template.base_prefix>  # (str)
-    suffix: <path_template.suffix>  # (str) Optional
-    subdir: <Image path subdirectory>  # (str) Optional
+    # prefix: aaa # <path_template.base_prefix>  (str)
+    # subdir: ccc/ddd # <Image path subdirectory>  (str) Optional
     # Protein acronym determining file names etc. Normally set via Queue sample
     protein_acronym: 4k61
 
     # Seems to be used in the web version, for EDNA for some unknown purpose
-    shape: some_shape_name  # Used for EDNA workflow, I do not know  what for
+    # shape: -1  # Used for EDNA workflow, I do not know  what for
 
     # Basic default parameters. Should be set once and for all in workflow configuration,
     # But can be overridden here
@@ -93,6 +97,8 @@ task:
     # dose_budget = 2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
     # maximum_dose_budget: 20  # (MGy). Maximum when calculating budget from resolution
     # characterisation_budget_fraction: 0.05  # dose fraction used for characterisation
+    # forced_dose_budget: 15  # Forced total dose budget (MGy). It is strongly recommended
+    # NOT to set this, but to rely on the value calculated from flux and resolution
 
     # auto_acq_parameters are used as input for characterisation or diffractcal
     # (first element) and for actual acquisition (second element).
@@ -127,12 +133,13 @@ task:
         # Mandatory if init_spot_dir is set
         image_width: 0.1    # (°) Optional, default configured.
         # Mandatory if init_spot_dir is set
-        # use_dose: 20.0 # (MGy) Total dose. Optional. Overrides dose budget
-        # transmission: 100.0 # (%) Optional  Overrides use_dose.
+        # transmission: 100.0 # (%) Optional  Overrides dose budget.
+        # It is strongly recommended NOT to set the transmission
+        # but to let the program set it from flux and resolution
         # Defaults to current value if init_spot_dir is set
         # When init_spot_dir is set, strategy must be the name of the strategy
         # (specified in strategylib.nml) that was actually used for characterisation.
-        strategy: "Char_6_5_multitrigger"
+        strategy: "Char_4_by_10"
         # Pass input cell and symmetry to XDS and processing and force their use as
         # starting point. Used to override XDS cell, symmetry determination
         # Should only be set to true with reliable cells and spacegroups
@@ -155,12 +162,9 @@ task:
         # wedge_width: 30.0  # (°) Wedge width (for interleaving)
         #  Optional, default configured.
         # snapshot_count: 2  # Optional, default configured.
-        # use_dose: 20.0  # (MGy) NB Optional, for entire experiment.
-        # Defaults to calculated dose budget. Resets transmission, exposure time
-        # transmission: 80.0  # (%) NB Optional  Overrides use_dose.
-        # If set this value will reset use_dose
-        # It is recommende NOT to set either value, but let teh workflow determine them
-        # from dose budget and resolution.
+        # transmission: 80.0  # (%) NB Optional  Overrides dose budget.
+        # It is strongly recommended NOT to set the transmission
+        # but to let the program set it from flux and resolution
 
         # Pass input cell and symmetry to XDS and processing and force their use as
         # starting point. Used to override XDS cell, symmetry determination
