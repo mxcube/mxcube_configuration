@@ -13,6 +13,17 @@ configuration:
     # Maximum allowed value of Chi, for strategy calculation
     # maximum_chi is automatically reduced to match kappa motor limits.
     maximum_chi: 48.0
+
+    # Parameters to control proposed total dose budget
+    # The proposed budget is calculated so that radiation damage is predicted
+    # to reduce the intensity at the highest expected resolution to this percentage
+    # after the end of the experiment (i.e. value 25 means final intensity
+    # at the highest resolution is 25% of the starting intensity
+    # The formula assumes an increase in B factor of 1 A^2/MGy
+    # The formula used is dose_budget =
+    #     2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
+    decay_limit: 25
+
     # default values for image width popup; may be overridden by the workflow
     # The first value is the default; values are sorted before use
     default_image_widths:
@@ -43,11 +54,6 @@ configuration:
     #   - TEST_Characterisation_12_4
     #   - TEST_Characterisation_12_5
 
-    # How to set starting value for beam energy. Values are:
-    # 'configured': set value from calibration and characterisation strategy file
-    # 'current': use current value
-    starting_beamline_energy: current
-    display_energy_decimals: 4
     default_beam_energy_tag: Main
 
     # NB Temporary developer option. Defaults to 1
@@ -89,15 +95,6 @@ configuration:
       #            )
       #         mode "scan" is not allowed as default
       recentring_mode: sweep
-      # Parameters to control proposed total dose budget
-      # The proposed budget is calculated so that radiation damage is predicted
-      # to reduce the intensity at the highest expected resolution to this percentage
-      # after the end of the experiment (i.e. value 25 means final intensity
-      # at the highest resolution is 25% of the starting intensity
-      # The formula assumes an increase in B factor of 1 A^2/MGy
-      # The formula used is dose_budget =
-      #     2 * resolution**2 * log(100. / decay_limit) / relative_sensitivity
-      decay_limit: 25
       # exposure time (s). NB automatically reset to be within limits for detector
       exposure_time: 0.01
       # Default use known cell parameters as forced starting point for processing
@@ -128,7 +125,7 @@ configuration:
       - exposure_time: 0.02
         image_width: 0.1
         # resolution: 1.928
-        strategy: Char_6_5_multitrigger
+        strategy: Char_72_6_multitrigger
         # init_spot_dir: /directory/containing/SPOT.XDS/file/after/characterisation
         # strategy_options: # Not currently used
         # For acquisition or diffractcal
@@ -140,11 +137,10 @@ configuration:
         #   - 222I
         # space_group: I222
       - exposure_time: 0.02
-        image_width: 1.0
-        resolution: 1.5
+        image_width: 0.1
         snapshot_count: 2
         wedge_width: 24.0
-#        strategy: advanced  # default is 'advanced'. normally set explicitly
+        # strategy: advanced  # default is 'advanced'. normally set explicitly
         repetition_count: 1
         # energies:
         #   - 12.111
@@ -157,6 +153,7 @@ configuration:
         #   maximum_chi: 48.0
         #   angular_tolerance: 1.0
         #   option_name: 999.999
+        # skip_collection: true
 
     # Java invocation properties - syntax is e.g. '-Dfile.encoding=UTF-8'
     invocation_properties:
@@ -181,12 +178,18 @@ configuration:
       # Checks for data processing directory tree
       # co.gphl.wf.procRootCheck: false
 
+      # Enable mosaicity estimation (default: false). Activates XDS integration of characterisation data.
+      co.gphl.wf.estMosaicity: true
+      # Fork XDS in separate process (default: false)
+      # only works when XDS is invoked directly, rather than through a wrapper
+      co.gphl.wf.forkxds: true
+
       # Parameters to individual applications
       # Switch devMod to true to activate development parameters
       # co.gphl.wf.devMode: true
       # For stratcal configuration switches edit run_stratcal_wrap.py script instead
 
-      # Dummy sample properties.
+      # Dummy sample properties. GPHL TESTING ONLY
       # Choose values for these to make spot predictions for the characterisation
       # strategy look reasonable
       # (they have no basis, and are not used for any scientific purpose).
@@ -197,12 +200,6 @@ configuration:
       co.gphl.wf.simcal_predict.mosaicity: 0.2
       #        # Testing ONLY:
       #        co.gphl.wf.run_number: 7
-
-      # Enable mosaicity estimation (default: false). Activates XDS integration of characterisation data.
-      co.gphl.wf.estMosaicity: true
-      # Fork XDS in separate process (default: false)
-      # only works when XDS is invoked directly, rather than through a wrapper
-      co.gphl.wf.forkxds: true
 
       # To enable the dumping of messages and payloads by the workflow.
       # The messages/payloads will be written into a numbered subdirectory
@@ -249,15 +246,17 @@ configuration:
             Variants:
             advanced: 2-4 sweeps, ca. 600-1000 degrees, best possible data.
             basic:  1-2 sweeps, 360-400 degrees, basic and cusp-free
-            minimal: 1 sweep of 180+ degrees, 1-2 centrings.
+            minimal: Like basic, but fewer images. NOW REMOVED
+            Other variants are experimental only.
           wf_selection: mxexpt
           variants:
             - advanced
-            - minimal
+#            - minimal
             - basic
 #            - ultralong
 #            - twotransmission
           options:
+            # These names select patterns defined in filenametemplates.xml
             # Filename pattern name for normal data collections
             pattern: interleaved
             # Filename pattern name for inverse-beam collections
@@ -281,6 +280,7 @@ configuration:
               advanced: up to 540deg, three orientations
               basic: up to 360deg, two orientations
           options:
+            # These names select patterns defined in filenametemplates.xml
             # Filename pattern name for normal data collections
             pattern: interleaved
             # Filename pattern name for inverse-beam collections
@@ -312,6 +312,7 @@ configuration:
             advanced: up to 540deg, three orientations for each wwavelngth
             basic: up to 360deg, two orientations for each wwavelngth
           options:
+            # These names select patterns defined in filenametemplates.xml
             # Filename pattern name for normal data collections
             pattern: interleaved
             # Filename pattern name for inverse-beam collections
@@ -344,6 +345,7 @@ configuration:
             advanced: up to 540deg, three orientations for each wwavelngth
             basic: up to 360deg, two orientations for each wwavelngth
           options:
+            # These names select patterns defined in filenametemplates.xml
             # Filename pattern name for normal data collections
             pattern: interleaved
             # Filename pattern name for inverse-beam collections
