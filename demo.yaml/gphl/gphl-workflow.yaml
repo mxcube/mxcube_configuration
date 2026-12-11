@@ -59,6 +59,18 @@ configuration:
     # NB Temporary developer option. Defaults to 1
     allow_duplicate_orientations: 0
 
+    #        # Default recentring mode. Possibilities are sweep/scan/start/none,
+    #        # default is sweep:
+    #            RECENTRING_MODES = OrderedDict(
+    #                ("when orientation changes","sweep"),
+    #                ("for each wedge","scan"),
+    #                ("at acquisition start","start"),
+    #                ("use predicted centrings only", "calc"),
+    #                ("use actual unmodified position", "none"),
+    #            )
+    #         mode "scan" is not allowed as default
+    default_recentring_mode: sweep
+
     # Block size to use for XDS processing, and to optimise strategy sweep lengths
     # NB require devMode to be set, as of 20250206
     # Default is 4.8
@@ -77,7 +89,6 @@ configuration:
     # Otherwise the UI may still work, but the indexing solutions will be weird
     # use_preset_spotdir: true
 
-
     defaults:
       # Default values for queue_model_objects.GphlWorkflow attributes
 
@@ -85,16 +96,6 @@ configuration:
       wedge_width: 24
       # Default number of snapshots to take when centring: 0, 1, 2, or 4
       snapshot_count: 2
-      #        # Default recentring mode. Possibilities are sweep/scan/start/none,
-      #        # default is sweep:
-      #            RECENTRING_MODES = OrderedDict(
-      #                ("when orientation changes","sweep"),
-      #                ("for each wedge","scan"),
-      #                ("at acquisition start","start"),
-      #                ("use predicted centrings only", "none"),
-      #            )
-      #         mode "scan" is not allowed as default
-      recentring_mode: sweep
       # exposure time (s). NB automatically reset to be within limits for detector
       exposure_time: 0.01
       # Default use known cell parameters as forced starting point for processing
