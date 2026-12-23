@@ -69,7 +69,7 @@ configuration:
     #                ("use actual unmodified position", "none"),
     #            )
     #         mode "scan" is not allowed as default
-    default_recentring_mode: sweep
+    default_recentring_mode: calc
 
     # Block size to use for XDS processing, and to optimise strategy sweep lengths
     # NB require devMode to be set, as of 20250206
@@ -113,7 +113,7 @@ configuration:
       # value TEST_FROM_FILE mode reads input from environment variable GPHL_TEST_INPUT
       # (which may override this value)
       # Any other true value reads from auto_acq_parameters below
-      # automation_mode: TEST_FROM_FILE
+      automation_mode: TEST_FROM_FILE
 
       # Default parameters for fully automated strategies
       # Multiple acquisitions in order - characterisation then main
@@ -154,7 +154,7 @@ configuration:
         #   maximum_chi: 48.0
         #   angular_tolerance: 1.0
         #   option_name: 999.999
-        # skip_collection: true
+        skip_collection: true
 
     # Java invocation properties - syntax is e.g. '-Dfile.encoding=UTF-8'
     invocation_properties:
